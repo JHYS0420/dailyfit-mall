@@ -2,14 +2,14 @@
 
 실습용 가상 쇼핑몰입니다. 실제 판매·결제·개인정보 입력이 없습니다.
 
-- 배포 주소: https://bea-kang.github.io/dailyfit-mall/
+- 배포 주소: [데일리핏 쇼핑몰](https://jhys0420.github.io/dailyfit-mall/)
 - 파일: `index.html` 하나 (외부 연결 없음)
 - 흐름: 홈(상품 6개) → 상품 상세 → 구매하기 → 옵션 시트(사이즈) → 장바구니 → 주문 완료
 
 ## 실습 방법 (GPT Codex)
 
 1. 오른쪽 위 **Fork → Create fork**를 눌러 내 계정으로 복제해주세요. (`내아이디/dailyfit-mall`)
-2. 내 저장소 **Settings → Pages → Branch: main / (root) → Save**를 눌러주세요. (처음 한 번만)
+2. 내 저장소 **Settings → Pages**에서 **Source: Deploy from a branch**, **Branch: main / (root)**를 선택하고 **Save**를 눌러주세요. 배포가 끝나면 같은 화면의 **Visit site**에서 내 쇼핑몰을 열어주세요.
 3. ChatGPT **설정 → Codex 클라우드 → 환경 만들기 → GitHub 연결**에서 포크한 내 `dailyfit-mall` 저장소만 선택해주세요.
 4. Codex 새 채팅에서 환경을 내 저장소로 바꾸고, 아래 프롬프트의 `[ ]` 2곳을 채운 뒤 맨 아래에 노션 템플릿 0의 **최종안 PRD**를 붙여 넣어주세요.
 
