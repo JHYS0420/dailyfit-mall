@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상품 정보 관리 · 데일리핏</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  button { font: inherit; cursor: pointer; }
+  body.editor { background: #f5f6f3; color: #202823; }
+  .editor #app { max-width: none; padding-bottom: 40px; background: transparent; }
+  .editor-top { background: #fff; padding: 16px max(20px, calc((100vw - 1056px) / 2)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #e0e5df; }
+  .editor-top strong { font-size: 20px; letter-spacing: -.04em; }
+  .editor-top span { margin-left: 14px; font-size: 14px; color: #5e6b63; }
+  .editor-top a, .editor-actions button, .editor-preview header button { display: inline-block; background: #fff; text-decoration: none; font-weight: 700; font-size: 14px; color: #243b2b; padding: 10px 14px; border: 1px solid #cbd5cc; border-radius: 8px; }
+  .editor-main { max-width: 1096px; margin: 0 auto; padding: 34px 20px 0; }
+  .editor-title { margin-bottom: 22px; }
+  .editor-title h1 { letter-spacing: -.045em; font-size: clamp(26px, 4vw, 34px); }
+  .editor-title p { margin-top: 6px; line-height: 1.6; color: #526057; }
+  .editor-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(248px, 282px); gap: 20px; align-items: start; }
+  .editor-panel { border: 1px solid #e0e5df; border-radius: 14px; background: #fff; padding: 22px; margin-bottom: 16px; }
+  .editor-panel h2 { margin-bottom: 16px; font-size: 18px; letter-spacing: -.02em; }
+  .editor-panel label { font-size: 14px; font-weight: 700; display: block; }
+  .editor-panel label + label, .editor-panel label + .form-row, .editor-panel .form-row + label { margin-top: 13px; }
+  .editor-panel label small { font-weight: 400; }
+  .editor-panel small { display: block; margin-top: 6px; color: #526057; line-height: 1.5; }
+  .editor-panel input, .editor-panel select, .editor-panel textarea { width: 100%; min-height: 41px; display: block; margin-top: 6px; padding: 8px 10px; font: inherit; font-weight: 400; font-size: 16px; line-height: 1.4; color: inherit; border: 1px solid #cbd5cc; border-radius: 7px; background: #fff; }
+  .editor-panel select { appearance: none; padding-right: 30px; background: linear-gradient(45deg, transparent 50%, #526057 50%) right 16px center / 5px 5px no-repeat, linear-gradient(135deg, #526057 50%, transparent 50%) right 11px center / 5px 5px no-repeat; }
+  .editor-panel textarea { resize: vertical; }
+  .editor-panel :is(input, select, textarea):focus-visible { outline: 2px solid #336649; outline-offset: 1px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-row label + label { margin-top: 0; }
+  .approval-panel { position: sticky; top: 16px; }
+  .approval-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 14px; font-weight: 700; background: #faedcf; color: #664407; }
+  .approval-badge.published { background: #deefe3; color: #1e5333; }
+  .approval-date { margin-top: 9px; font-size: 14px; color: #526057; line-height: 1.5; }
+  .editor-actions { display: grid; gap: 8px; margin-top: 18px; }
+  #approve-product { background: #24543a; border-color: #24543a; color: #fff; }
+  .editor-actions button:hover, .editor-top a:hover { box-shadow: 0 0 0 2px #bccdc1; }
+  #editor-message { font-size: 14px; line-height: 1.5; color: #344c3d; margin-top: 12px; }
+  #editor-message:empty { display: none; }
+  .editor-preview { margin: auto; width: min(480px, calc(100% - 32px)); max-height: 88dvh; color: #202823; border: 0; border-radius: 14px; padding-bottom: 10px; }
+  .editor-preview::backdrop { background: #17241ab3; }
+  .editor-preview header { position: sticky; top: 0; display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 12px 16px; background: #f5f6f3; border-bottom: 1px solid #e0e5df; }
+  .editor-preview header h2 { font-size: 17px; }
+  @media (max-width: 720px) {
+    .editor-grid { display: block; }
+    .editor-main { padding: 22px 14px 0; }
+    .editor-panel { padding: 16px; }
+    .approval-panel { position: static; }
+  }
+
+  .product-facts { padding: 0 16px; }
+  .product-facts section { padding: 18px 0; border-bottom: 1px solid #EEE; }
+  .product-facts h2 { font-size: 16px; margin-bottom: 8px; }
+  .product-facts p, .product-facts blockquote { font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .product-facts blockquote + blockquote { margin-top: 8px; }
+  .product-facts .measure-scroll { margin-top: 10px; }
+  .product-facts table { min-width: 260px; }
+  .info { padding: 16px; border-bottom: 8px solid #f5f5f5; }
+  .info .brand, .info .rv { font-size: 13px; color: #666; }
+  .info .name { font-size: 18px; font-weight: 700; margin: 4px 0; overflow-wrap: anywhere; }
+  .info .origin { color: #777; text-decoration: line-through; font-size: 13px; }
+  .price-row { display: flex; gap: 8px; font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .price-row .dc { color: #ad3235; }
+  .size-table { padding: 16px; }
+  .size-table h4 { margin-bottom: 8px; }
+  .measure-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: center; }
+  th, td { border: 1px solid #e5e5e5; padding: 8px 4px; }
+  th { background: #f5f6f3; }
+</style>
+</head>
+<body class="editor">
+<div id="app"></div>
+<script src="./products.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const editor = { id: baseProduct(params.get("product"))?.id || PRODUCTS[0].id, forms: new Map(), refreshStatus: null };
+
+function editableProduct(base) {
+  return {
+    name: base.name, price: salePrice(base), category: base.category, description: "",
+    colors: [], sizes: base.sizes.map(({ size }) => size), measure: base.measure,
+    model: base.model ? { height: base.model.height, size: base.model.size } : null,
+    guide: "", customerReviews: base.sizeReview?.similar.map(({ body, bought, text }) => `${body} · ${bought} 구매 — ${text}`) || []
+  };
+}
+
+function editableFields(info) {
+  return {
+    ...info, price: String(info.price), colors: info.colors.join(", "), sizes: info.sizes.join(", "),
+    columns: info.measure?.cols.join(", ") || "",
+    measurements: Object.entries(info.measure?.rows || {}).map(([size, row]) => `${size}, ${row.join(", ")}`).join("\n"),
+    modelHeight: info.model ? String(info.model.height) : "", modelSize: info.model?.size || "",
+    customerReviews: info.customerReviews.join("\n")
+  };
+}
+
+const customerHref = (id) => `./a.html?product=${encodeURIComponent(id)}`;
+
+function showEditor() {
+  const base = baseProduct(editor.id);
+  const record = productRecord(base.id);
+  const fields = editor.forms.get(base.id) || editableFields(record.approved?.info || editableProduct(base));
+  const input = (title, name, attrs = "") => `<label>${title}<input name="${name}" ${attrs} value="${html(fields[name])}"></label>`;
+  const area = (title, name, rows, hint = "") => `<label>${title}<textarea name="${name}" rows="${rows}" ${hint ? `aria-describedby="${name}-hint"` : ""}>${html("\n" + fields[name])}</textarea>${hint ? `<small id="${name}-hint">${hint}</small>` : ""}</label>`;
+
+  document.getElementById("app").innerHTML = `
+    <header class="editor-top"><div><strong>데일리핏</strong><span>운영자 페이지</span></div>
+      <a href="${customerHref(base.id)}">고객 화면 열기</a>
+    </header>
+    <main class="editor-main">
+      <div class="editor-title"><h1>상품 정보 관리</h1><p>상품 정보를 수정하고 승인하면 이 브라우저의 고객 화면에 반영됩니다.</p></div>
+      <div class="editor-grid">
+        <form id="product-form">
+          <section class="editor-panel">
+            <h2>기본 정보</h2>
+            <label>편집할 상품<select id="editor-product">
+              ${PRODUCTS.map((p) => `<option value="${p.id}"${p.id === base.id ? " selected" : ""}>${html(productRecord(p.id).approved?.info.name || p.name)}</option>`).join("")}
+            </select></label>
+            ${input("상품명", "name", "required maxlength=100")}
+            <div class="form-row">
+              ${input("판매 가격 (원)", "price", "required type=number min=0 max=999999999 step=1")}
+              <label>상품 카테고리<select name="category">${categories.map((category) => `<option${category === fields.category ? " selected" : ""}>${category}</option>`).join("")}</select></label>
+            </div>
+            ${area("상품 상세 설명", "description", 3)}
+            <div class="form-row">
+              ${input("상품 색상", "colors", 'placeholder="예시 · 인디고, 블랙"')}
+              ${input("상품 사이즈", "sizes", 'required placeholder="예시 · S, M, L"')}
+            </div>
+            <small>색상과 사이즈는 쉼표로 구분하세요.</small>
+          </section>
+          <section class="editor-panel">
+            <h2>실측 및 착용 정보</h2>
+            ${input("실측 항목 (cm)", "columns", 'aria-describedby="measure-hint" placeholder="예시 · 허리, 허벅지, 밑위, 총장"')}
+            ${area("사이즈별 실측 정보 (cm)", "measurements", 3, "한 줄에 한 사이즈씩 입력하세요. 예시 · S, 72, 31, 28, 100")}
+            <div class="form-row">
+              ${input("모델 신장 (cm)", "modelHeight", "type=number min=1 max=300 step=any")}
+              ${input("모델 착용 사이즈", "modelSize")}
+            </div>
+            ${area("사이즈 선택 가이드", "guide", 3)}
+          </section>
+          <section class="editor-panel">
+            <h2>구매 후기</h2>
+            ${area("고객 구매 후기", "customerReviews", 4, "후기 한 건당 한 줄씩 입력하세요.")}
+          </section>
+        </form>
+        <aside class="editor-panel approval-panel" aria-labelledby="approval-title">
+          <h2 id="approval-title">승인 및 저장</h2>
+          <p id="approval-state" class="approval-badge"></p>
+          <p id="approval-date" class="approval-date"></p>
+          <div class="editor-actions">
+            <button type="button" id="preview-product">고객 화면 미리보기</button>
+            <button form="product-form" id="approve-product">승인 및 저장</button>
+          </div>
+          <p id="editor-message" aria-live="polite"></p>
+        </aside>
+      </div>
+    </main>
+    <dialog id="editor-preview" class="editor-preview" aria-labelledby="preview-title">
+      <header><h2 id="preview-title">고객 화면 미리보기</h2><form method="dialog"><button>닫기</button></form></header>
+      <div id="preview-content"></div>
+    </dialog>`;
+
+  const form = document.getElementById("product-form");
+  const message = document.getElementById("editor-message");
+  const data = () => Object.fromEntries(new FormData(form));
+  const remember = () => editor.forms.set(base.id, data());
+  let approvalSeen = record.approved?.at;
+
+  function refreshStatus() {
+    const current = productRecord(base.id);
+    const published = current.approved;
+    const expected = editableFields(published?.info || editableProduct(base));
+    const changed = Object.entries(data()).some(([name, value]) => value !== expected[name]);
+    const status = document.getElementById("approval-state");
+    status.textContent = published ? (changed ? "재승인 필요" : "승인 완료") : "미승인";
+    status.classList.toggle("published", Boolean(published && !changed));
+    document.getElementById("approval-date").textContent = published
+      ? `마지막 승인 · ${new Date(published.at).toLocaleString("ko-KR")}`
+      : "승인하면 고객 화면에 반영됩니다.";
+    document.getElementById("approve-product").textContent = published ? "재승인 및 저장" : "승인 및 저장";
+  }
+
+  function submitInfo(action) {
+    remember();
+    if (!form.reportValidity()) return;
+    const raw = data();
+    let info;
+    try {
+      info = parseProductInfo(raw);
+    } catch (error) {
+      message.textContent = error.message;
+      return;
+    }
+    if (action === "preview") {
+      const item = applyProductInfo(base, info);
+      document.getElementById("preview-content").innerHTML = ProductSummary(item) + ProductFacts(item) + ProductMeasurements(item);
+      document.getElementById("editor-preview").showModal();
+      message.textContent = "";
+      return;
+    }
+
+    const current = productRecord(base.id);
+    if (current.approved?.at !== approvalSeen) {
+      message.textContent = "다른 탭에서 승인 정보가 변경됐습니다. 페이지를 새로고침해 최신 승인 내용을 확인하세요.";
+      return;
+    }
+    const approval = { at: new Date().toISOString(), info };
+    try {
+      localStorage.setItem(storagePrefix + base.id, JSON.stringify({ approved: approval }));
+    } catch {
+      message.textContent = "브라우저에 저장할 수 없습니다. 이 사이트의 저장 권한과 저장 공간을 확인하세요.";
+      return;
+    }
+
+    const saved = editableFields(info);
+    for (const name of Object.keys(raw)) form.elements.namedItem(name).value = saved[name];
+    remember();
+    approvalSeen = approval.at;
+    document.getElementById("editor-product").selectedOptions[0].textContent = info.name;
+    refreshStatus();
+    message.textContent = "승인한 정보가 고객 화면에 반영됐습니다.";
+  }
+
+  form.addEventListener("input", () => { remember(); message.textContent = ""; refreshStatus(); });
+  form.addEventListener("submit", (event) => { event.preventDefault(); submitInfo("approve"); });
+  document.getElementById("preview-product").onclick = () => submitInfo("preview");
+  document.getElementById("editor-product").onchange = (event) => {
+    editor.id = event.target.value;
+    history.replaceState(null, "", `?product=${encodeURIComponent(editor.id)}`);
+    showEditor();
+  };
+  editor.refreshStatus = refreshStatus;
+  refreshStatus();
+}
+
+function parseProductInfo(raw) {
+  const list = (value) => value.split(",").map((item) => item.trim()).filter(Boolean);
+  const lines = (value) => value.split("\n").map((item) => item.trim()).filter(Boolean);
+  const name = raw.name.trim();
+  const sizes = list(raw.sizes);
+  if (!name || !sizes.length) throw new Error("상품명과 상품 사이즈를 입력하세요.");
+  if (new Set(sizes).size !== sizes.length) throw new Error("상품 사이즈는 중복 없이 입력하세요.");
+
+  const cols = list(raw.columns);
+  const measurementLines = lines(raw.measurements);
+  let measure = null;
+  if (cols.length || measurementLines.length) {
+    if (!cols.length || !measurementLines.length) throw new Error("실측 항목과 사이즈별 실측 정보를 모두 입력하세요.");
+    const rows = new Map();
+    for (const line of measurementLines) {
+      const [size, ...cells] = line.split(",").map((value) => value.trim());
+      const values = cells.map(Number);
+      if (!sizes.includes(size) || rows.has(size) || cols.length !== values.length ||
+          cells.some((cell) => !cell) || values.some((value) => !Number.isFinite(value) || value <= 0)) {
+        throw new Error("실측 정보에 중복 없는 상품 사이즈와 항목 수에 맞는 양수를 입력하세요.");
+      }
+      rows.set(size, values);
+    }
+    measure = { cols, rows: Object.fromEntries(rows) };
+  }
+
+  const modelSize = raw.modelSize.trim();
+  const height = Number(raw.modelHeight);
+  if ((modelSize || height) && (!height || !sizes.includes(modelSize))) {
+    throw new Error("모델 신장을 입력하고 상품 사이즈 중 하나를 착용 사이즈로 지정하세요.");
+  }
+  return {
+    name, price: Number(raw.price), category: raw.category, description: raw.description.trim(),
+    colors: [...new Set(list(raw.colors))], sizes, measure, model: height ? { height, size: modelSize } : null,
+    guide: raw.guide.trim(), customerReviews: lines(raw.customerReviews)
+  };
+}
+
+showEditor();
+window.addEventListener("storage", (event) => {
+  if (event.key === null || event.key === storagePrefix + editor.id) editor.refreshStatus();
+});
+</script>
+</body>
+</html>
